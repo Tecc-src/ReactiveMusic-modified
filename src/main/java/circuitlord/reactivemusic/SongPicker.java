@@ -17,14 +17,15 @@ import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.entity.mob.WardenEntity;
 
 //? if >=1.20 {
-/*import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.TagKey;
-*///?} else {
-import net.minecraft.tag.TagKey;
+//?} else {
+/*import net.minecraft.tag.TagKey;
 import net.minecraft.util.registry.Registry;
-//?}
+*///?}
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
@@ -174,9 +175,10 @@ public final class SongPicker {
         songpackEventMap.put(SongpackEventType.END, indimension == World.END);
 
 
-        songpackEventMap.put(SongpackEventType.UNDERGROUND, indimension == World.OVERWORLD && underground && playerPos.getY() < 55);
-        songpackEventMap.put(SongpackEventType.DEEP_UNDERGROUND, indimension == World.OVERWORLD && underground && playerPos.getY() < 15);
-        songpackEventMap.put(SongpackEventType.HIGH_UP, indimension == World.OVERWORLD && !underground && playerPos.getY() > 128);
+        songpackEventMap.put(SongpackEventType.UNDERGROUND, indimension == World.OVERWORLD && underground && playerPos.getY() < 48);
+        songpackEventMap.put(SongpackEventType.DEEP_UNDERGROUND, indimension == World.OVERWORLD && underground && playerPos.getY() < 0);
+        songpackEventMap.put(SongpackEventType.BELOW_BEDROCK, indimension == World.OVERWORLD && underground && playerPos.getY() < -64);
+        songpackEventMap.put(SongpackEventType.HIGH_UP, indimension == World.OVERWORLD && !underground && playerPos.getY() > 256);
 
         songpackEventMap.put(SongpackEventType.UNDERWATER, player.isSubmergedInWater());
 
@@ -185,12 +187,12 @@ public final class SongPicker {
         /*songpackEventMap.put(SongpackEventType.RAIN, world.isRaining() && biome.value().getPrecipitation(playerPos, world.getSeaLevel()) == Biome.Precipitation.RAIN);
         songpackEventMap.put(SongpackEventType.SNOW, world.isRaining() && biome.value().getPrecipitation(playerPos, world.getSeaLevel()) == Biome.Precipitation.SNOW);
         *///?} else if >=1.20 {
-        /*songpackEventMap.put(SongpackEventType.RAIN, world.isRaining() && biome.value().getPrecipitation(playerPos) == Biome.Precipitation.RAIN);
+        songpackEventMap.put(SongpackEventType.RAIN, world.isRaining() && biome.value().getPrecipitation(playerPos) == Biome.Precipitation.RAIN);
         songpackEventMap.put(SongpackEventType.SNOW, world.isRaining() && biome.value().getPrecipitation(playerPos) == Biome.Precipitation.SNOW);
-        *///?} else {
-        songpackEventMap.put(SongpackEventType.RAIN, world.isRaining() && biome.value().getPrecipitation() == Biome.Precipitation.RAIN);
+        //?} else {
+        /*songpackEventMap.put(SongpackEventType.RAIN, world.isRaining() && biome.value().getPrecipitation() == Biome.Precipitation.RAIN);
         songpackEventMap.put(SongpackEventType.SNOW, world.isRaining() && biome.value().getPrecipitation() == Biome.Precipitation.SNOW);
-        //?}
+        *///?}
 
         songpackEventMap.put(SongpackEventType.STORM, world.isThundering());
 
@@ -224,16 +226,26 @@ public final class SongPicker {
             recentEntityDamageSources.put(recentDamage.getSource(), world.getTime());
         }
 
+        // Check if player is near the position where chaos island should spawn when Draconic Evolution is installed
 
+        {
+            double posX = player.getX();
+            double posZ = player.getZ();
 
+            boolean isOutsideOfCenter = ((Math.abs(posX) > 5000d) || (Math.abs(posZ) > 5000d));
+            boolean isWithinArea = (Math.abs((Math.abs(posX + 5000d) % 10000d) - 5000d) < 1000d && Math.abs((Math.abs(posZ + 5000d) % 10000d) - 5000d) < 1000d);
+
+            songpackEventMap.put(SongpackEventType.CHAOS_ISLAND, isOutsideOfCenter && isWithinArea);
+        }
 
         // Search for nearby entities that could be relevant to music
 
         {
             int villagerCount = 0;
+            int wardenCount = 0;
 
-            double radiusXZ = 30.0;
-            double radiusY = 15.0;
+            double radiusXZ = 40.0;
+            double radiusY = 20.0;
 
             Box box = new Box(player.getX() - radiusXZ, player.getY() - radiusY, player.getZ() - radiusXZ,
                     player.getX() + radiusXZ, player.getY() + radiusY, player.getZ() + radiusXZ);
@@ -244,7 +256,14 @@ public final class SongPicker {
                 villagerCount++;
             }
 
+            List<WardenEntity> nearbyWardenCheck = world.getEntitiesByClass(WardenEntity.class, box, entity -> entity != null);
+
+            for (WardenEntity wardenEntity : nearbyWardenCheck) {
+                wardenCount++;
+            }
+
             songpackEventMap.put(SongpackEventType.VILLAGE, villagerCount > 0);
+            songpackEventMap.put(SongpackEventType.WARDEN, wardenCount > 0);
 
         }
 
@@ -385,10 +404,10 @@ public final class SongPicker {
         if (id != null) return id;
 
         //? if >=1.20 {
-        /*id = Registries.BLOCK.getId(block).toString();
-        *///?} else {
-        id = Registry.BLOCK.getId(block).toString();
-        //?}
+        id = Registries.BLOCK.getId(block).toString();
+        //?} else {
+        /*id = Registry.BLOCK.getId(block).toString();
+        *///?}
         BLOCK_ID_CACHE.put(block, id);
         return id;
     }

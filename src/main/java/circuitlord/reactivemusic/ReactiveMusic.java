@@ -25,11 +25,11 @@ public class ReactiveMusic {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	private static final int WAIT_FOR_SWITCH_DURATION = 100;
+	private static final int WAIT_FOR_SWITCH_DURATION = 100; // This does nothing?
 	private static final boolean PERFORMANCE_LOGGING_ENABLED = Boolean.getBoolean("reactivemusic.performanceLogging");
 	private static final long PERFORMANCE_LOG_INTERVAL_NANOS = 5_000_000_000L;
-	public static final int FADE_DURATION = 150;
-	public static final int SILENCE_DURATION = 100;
+	public static final int FADE_DURATION = 50;
+	public static final int SILENCE_DURATION = 10; // This does nothing as well?
 
 	public static int additionalSilence = 0;
 
@@ -160,11 +160,11 @@ public class ReactiveMusic {
 				LOGGER.info("Forcing master volume to a lower default, this will only happen once on mod-install to avoid loud defaults.");
 
 				//? if >=1.20 {
-				/*mc.options.getSoundVolumeOption(SoundCategory.MASTER).setValue(0.5);
+				mc.options.getSoundVolumeOption(SoundCategory.MASTER).setValue(0.5);
 				mc.options.write();
-				*///?} else {
-				mc.options.write();
-				//?}
+				//?} else {
+				/*mc.options.write();
+				*///?}
 			}
 		}
 
@@ -544,7 +544,11 @@ public class ReactiveMusic {
 
 		switch (speed) {
 			case INSTANT:
-				return 100;
+				return 5;
+			case SHORTEST:
+				return 90;
+			case SHORTER:
+				return 120;
 			case SHORT:
 				return 250;
 			case NORMAL:

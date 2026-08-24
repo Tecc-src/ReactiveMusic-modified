@@ -27,6 +27,7 @@ public enum SongpackEventType {
     UNDERWATER,
     UNDERGROUND,
     DEEP_UNDERGROUND,
+    BELOW_BEDROCK,
     HIGH_UP,
 
     // --- Entities ---
@@ -49,9 +50,11 @@ public enum SongpackEventType {
 
     BOSS,
     VILLAGE,
+    WARDEN,
 
     NEARBY_MOBS,
 
+    CHAOS_ISLAND,
 
 
 
