@@ -12,6 +12,9 @@ import net.minecraft.registry.tag.TagKey;
 *///?}
 import net.minecraft.world.biome.Biome;
 
+import circuitlord.reactivemusic.config.MusicDelayLength;
+import circuitlord.reactivemusic.config.MusicSwitchSpeed;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -29,6 +32,9 @@ public class RMRuntimeEntry {
     public boolean forceStopMusicOnInvalid = false;
 
     public boolean forceStartMusicOnValid = false;
+
+    public MusicDelayLength musicDelayLength = MusicDelayLength.SONGPACK_DEFAULT;
+    public MusicSwitchSpeed musicSwitchSpeed = MusicSwitchSpeed.SONGPACK_DEFAULT;
 
     public float forceChance = 1.0f;
 
@@ -52,6 +58,9 @@ public class RMRuntimeEntry {
         Entry.forceStopMusicOnInvalid = songpackEntry.forceStopMusicOnInvalid || songpackEntry.forceStopMusicOnChanged;
 
         Entry.forceStartMusicOnValid = songpackEntry.forceStartMusicOnValid;
+        
+        Entry.musicDelayLength = songpackEntry.musicDelayLength;
+        Entry.musicSwitchSpeed = songpackEntry.musicSwitchSpeed;
 
         Entry.forceChance = songpackEntry.forceChance;
 

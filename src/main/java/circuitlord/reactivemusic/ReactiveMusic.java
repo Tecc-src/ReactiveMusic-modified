@@ -1,5 +1,14 @@
 package circuitlord.reactivemusic;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+
+import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import circuitlord.reactivemusic.config.ModConfig;
 import circuitlord.reactivemusic.config.MusicDelayLength;
 import circuitlord.reactivemusic.config.MusicSwitchSpeed;
@@ -10,14 +19,6 @@ import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
-import org.jetbrains.annotations.NotNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Random;
 
 public class ReactiveMusic {
 
@@ -25,11 +26,9 @@ public class ReactiveMusic {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	private static final int WAIT_FOR_SWITCH_DURATION = 100; // This does nothing?
 	private static final boolean PERFORMANCE_LOGGING_ENABLED = Boolean.getBoolean("reactivemusic.performanceLogging");
 	private static final long PERFORMANCE_LOG_INTERVAL_NANOS = 5_000_000_000L;
-	public static final int FADE_DURATION = 50;
-	public static final int SILENCE_DURATION = 10; // This does nothing as well?
+	public static int FADE_DURATION = 50;
 
 	public static int additionalSilence = 0;
 
@@ -53,7 +52,7 @@ public class ReactiveMusic {
 	static int waitForNewSongTicks = 99999;
 	static int fadeOutTicks = 0;
 	//static int fadeInTicks = 0;
-	static int silenceTicks = 0;
+	//static int silenceTicks = 0;
 
 	static int musicTrackedSoundsDuckTicks = 0;
 
@@ -65,8 +64,6 @@ public class ReactiveMusic {
 	private static long performanceTotalNanos = 0;
 	private static long performanceWorstNanos = 0;
 	private static int performanceSamples = 0;
-
-	boolean doSilenceForNextQueuedSong = true;
 
 	static List<RMRuntimeEntry> previousValidEntries = new ArrayList<>();
 
@@ -178,7 +175,7 @@ public class ReactiveMusic {
 			currentDimBlacklisted = false;
 
 			// see if the dimension we're in is blacklisted -- update at same time as event map to keep them in sync
-			if (mc != null && mc.world != null) {
+			if (mc.world != null) {
 				String curDim = mc.world.getRegistryKey().getValue().toString();
 
 				for (String dim : config.blacklistedDimensions) {
@@ -228,7 +225,6 @@ public class ReactiveMusic {
 
 			List<String> selectedSongs = getSelectedSongs(newEntry, validEntries);
 
-
 			// wants to switch if our current entry doesn't exist -- or is not the same as the new one
 			boolean wantsToSwitch = currentEntry == null || newEntry != currentEntry;
 
@@ -245,7 +241,9 @@ public class ReactiveMusic {
 				queuedToStopMusic = false;
 				queuedToPlayMusic = false;
 			}
-
+			
+			FADE_DURATION = getMusicStopSpeed(currentSongpack, newEntry);
+			
 			// make sure we're fully faded in if we faded out for any reason but this event is valid
 			if (thread.isPlaying() && !wantsToSwitch && fadeOutTicks > 0) {
 				fadeOutTicks--;
@@ -253,28 +251,15 @@ public class ReactiveMusic {
 				// Copy the behavior from below where it fades out
 				thread.setGainPercentage(1f - (fadeOutTicks / (float)FADE_DURATION));
 			}
-
-
-
+			
 			// ---- FADE OUT ----
 
 			if (wantsToSwitch && thread.isPlaying()) {
 
 				waitForStopTicks++;
-
-				boolean shouldFadeOutMusic = false;
-
-				// handle fade-out if something's playing when a new event becomes valid
-				if (waitForStopTicks > getMusicStopSpeed(currentSongpack)) {
-					shouldFadeOutMusic = true;
-				}
-
-				// if we're queued to force stop the music, do so here
-				if (queuedToStopMusic) {
-					shouldFadeOutMusic = true;
-				}
-
-				if (shouldFadeOutMusic) {
+				
+				
+				if (waitForStopTicks > FADE_DURATION || queuedToStopMusic) {
 					tickFadeOut();
 				}
 			}
@@ -530,12 +515,16 @@ public class ReactiveMusic {
 
 	}
 
-	public static int getMusicStopSpeed(SongpackZip songpack) {
+	public static int getMusicStopSpeed(SongpackZip songpack, RMRuntimeEntry entry) {
 
 		MusicSwitchSpeed speed = config.musicSwitchSpeed2;
 
 		if (config.musicSwitchSpeed2 == MusicSwitchSpeed.SONGPACK_DEFAULT) {
 			speed = songpack.config.musicSwitchSpeed;
+		}
+
+		if (entry.musicSwitchSpeed != MusicSwitchSpeed.SONGPACK_DEFAULT) {
+			speed = entry.musicSwitchSpeed;
 		}
 
 		if (config.debugModeEnabled) {
@@ -544,7 +533,7 @@ public class ReactiveMusic {
 
 		switch (speed) {
 			case INSTANT:
-				return 5;
+				return 1;
 			case SHORTEST:
 				return 90;
 			case SHORTER:

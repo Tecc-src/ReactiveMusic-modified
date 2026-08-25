@@ -8,6 +8,9 @@ import net.minecraft.registry.tag.TagKey;
 *///?}
 import net.minecraft.world.biome.Biome;
 
+import circuitlord.reactivemusic.config.MusicDelayLength;
+import circuitlord.reactivemusic.config.MusicSwitchSpeed;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,6 +30,9 @@ public class SongpackEntry {
 
     public boolean forceStartMusicOnValid = false;
 
+    public MusicDelayLength musicDelayLength = MusicDelayLength.SONGPACK_DEFAULT;
+    public MusicSwitchSpeed musicSwitchSpeed = MusicSwitchSpeed.SONGPACK_DEFAULT;
+    
     public float forceChance = 1.0f;
 
     public boolean startMusicOnEventValid = false;
